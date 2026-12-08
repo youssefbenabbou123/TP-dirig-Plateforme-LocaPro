@@ -1,0 +1,5 @@
+{
+  "modele": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+  "dimensions": 384,
+  "equipements": 20000
+}

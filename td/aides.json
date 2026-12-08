@@ -1,0 +1,128 @@
+{
+ "1.1": {
+  "question": "Quelle colonne identifie une ligne de parc ? Quelle valeur la quantité ne doit-elle jamais prendre, et quel type de contrainte SQL fait respecter une règle sur la valeur d'une colonne ?",
+  "forme": "CREATE TABLE parc (\n    equipement_id <type> PRIMARY KEY,\n    quantite   <type> NOT NULL CHECK (<condition>)\n);",
+  "sel": "IA6LSFhzk4cuaihKly/Bpw==",
+  "secours": "Y3s/xyBvWzVcLPXpDm0Vl/7ftWWAUvYhnPwkJMlgWcrj4Rl+wGlQZ+KJ68L6z2unkhfqi7Cn4R0o7wr5p6aTxCyTN0FWemqRFPnW+TdtUShzEeXtUumhs5HJXRSurPCmN2I/lpghWja4kFY5Nll2XiDeooEzj8JlV3JH4S4tfzBnPPsWEZAXrLzFxxHx4GLUr437h5PmYs6IuPwZttPM2E2pY1TM84R7SZmGX9Q3GGjq+83QQiIUsbEa8ZqMnllDcm1rXOX2pTHpX9TQ1Aq6xm+c7j/V6q2baQbKSAL/8XyIGOldnyQLMlKHE49Zyeijq0o8NhEqVPW3rB3tQvrGEiK8mhM2RjyHr/54+TTd5d/NGuFdxB6HFQigGJCo17nae0UIH9XmIu40Nb8h2tQLuN4K//gk02GFBgAmYwe6Mw==",
+  "mac": "JAzUlx2dfml17yh3ktmjoIK2qJkjmL1+UhKWSz95b/8="
+ },
+ "1.2": {
+  "question": "Comment psycopg regroupe-t-il plusieurs instructions en une transaction qui s'annule entière ? Comment vérifier le parc et le retirer dans une seule instruction ? Comment savoir qu'un UPDATE n'a modifié aucune ligne ?",
+  "forme": "try:\n    with conn.transaction():                      # une exception annule tout le bloc\n        cid = <INSERT INTO reservation_cmd ... RETURNING id>\n        for pid, q in articles:\n            cur = conn.execute(\"UPDATE parc SET ... WHERE equipement_id = %s AND <condition sur le parc>\", [...])\n            if cur.rowcount == 0:\n                raise ValueError(...)\n            <INSERT INTO ligne_cmd ...>\n        return cid\nexcept ValueError:\n    return None",
+  "sel": "v1j7ZAEX/nFgO4skYkOJjA==",
+  "secours": "kXQJ4UWNRQFbjX35kmCoeO5sZqs7phx/2khdy+2mhwUhmbsAJQrjcs9167TA0G8apUWi9G3ZPuplwGE7mtBVpoqDF3HxGTe35z2h+MuyoZ3FIPPT7H1FOoBhCq1NXxae/6IqUob/yWfcaq+/VuEMqETNRM/B3fdP3VZLnE4bdX00gRLfL88r1kjCuFDQ4DDExA/IakV7Nz5NZt89LBpFj7Cko5X0+RM8tvmSUfdbVisb+b1GckFkLALV6TvxAnsVE6KRyX5g2hetgOg0+msyjRvzTi0ewUi0y77o1mfbqLmy1oGe6mdBS5vUo8xZX0zdO5VDJygWGpcRCCD7uvsN5AaHpiriZvBEqtaIy1h6AGvuyRKIKPOeuWEtEa7e3oqJvIMr0nZJ+aeuISrqi0rp8ANd+bNFDVCjeil1DpbtBysBMwcnr7O9ZcmAndFksj+MH9XkXtCqWl3b8PLRmjpWToEmV7i8RFyS6HErXFJfgY7wbSQMpic8pESDsF9jWa2Uoyn59Yd6rxGOaN67JDuk6LKQAErAzfLU3e4sOHbUMKWGD4YOr+df1eHxid1MqH/gXxHlgxFCHVMMFo0KWs7s0kfPPROMDnJsQ5ysvOqfOJw2tAqjfd1d2qA4EAFCg5IcQPr9ax7mP1Hd5RUhr+bj0IotSkWJXdtomet1EmVVE63Q+A==",
+  "mac": "jGciV9ihrbe0zSUMVoAhxq3AiL3q9Gka3RG6v9Wy5Y8="
+ },
+ "2.1": {
+  "question": "Les attributs sont-ils toujours lus avec la fiche : faut-il les imbriquer ou les référencer ? Faut-il garder tous les avis dans le document, sachant qu'un document grossit avec eux et que la fiche n'en montre que cinq ?",
+  "forme": "return {\n    \"_id\": ..., \"reference\": ..., ...,              # les champs simples de l'équipement\n    \"attributs\": <le sous-document de l'équipement, tel quel>,\n    \"avis_recents\": <une liste d'au plus 5 avis : note et texte>,\n    \"nb_avis\": <le nombre total d'avis>,\n}",
+  "sel": "6QoxyqYbr70WxgHIIHIvbw==",
+  "secours": "zvgzyJE4WJPCspXTpb+vpEIZ8AKVHMxRGBCp1oiiNRUT6UkTDCvfBSYV+wHF9FFLehAZSbW7m2VfaTq+75LuICTbM6Yk4lJHZrtRMQ63LyNC+JMTugF5RgP1ylN5VGRN9S9eYBW4jGf18YE1gbnm9E0F/JhkTXaS6p6kiP9qIXZaoS91KoWZTtVPzNcEUbfGiUXXqwGflnAYqypZHD4fhU9fEhcbQhryPx5ebAieXJkcjUA2CPXhH/6rsC99v+w6KRk/87jtJPL+WY0e3mlTJWU1BQgvO7sK9q1srQNrfbEH3unS+Rlirf3+mh7ISKkfK9pkAuPLHm7rtJ4qWJ2fUSzpZqZ+GX8Iu/RzGnsjv3M5UwLJgRtJZoo6Mo8dno8SSJhTkryCJ7CQZc/hL0DFjdJqJU9DPFemFqyoszbE7EFeC408V2HkYusxDUHzouNqMDn/zxn8QVpmw/qhjl4zshur7Li/aTVZKXlSOJzHE6mrFGA5iqhN1lL9qE1lsJMmjKpKMObp2nPcEMb+ZNwyIxhK1zhqW3UTPCdG0Z/NdyoVM6Aw3XsMC7JJ6i4SnP7t4sSMjxfB5Riq1MSF06CBZMwTKmjYsgnv1oM80G3/rYWHb6ci",
+  "mac": "7xTaBjV3xg5lefUtxNHbOUeCoMh4YMMPG8KYW03a8Us="
+ },
+ "2.2": {
+  "question": "Dans la requête, quel champ est testé par égalité, lequel sert au tri, lequel est un intervalle ? Dans quel ordre la règle ESR (Égalité, Tri, Intervalle) les range-t-elle ?",
+  "forme": "catalogue.create_index([(<égalité>, 1), (<tri>, 1), (<intervalle>, 1)], name=\"esr\")",
+  "sel": "Nk2xJuQY0nAXgkCrMwPAng==",
+  "secours": "iygkFfRTPVF25l7WhGIp/pKfxb9hLcDTYNOGusOhkMlsU5YPh6FULQBCisFRKgj2mhqS5gT3PElM3Gd/26W1GwjqMwCK2HwhJpbCjaHIHccV2xmgjFLYVB+zN1QMoTPCcJTK9RB3OqLnNZIzBczM0HFx7TcNhlq2QnQzbzhtOfKP5myWYiRn85VDZqc7knLAEC2g",
+  "mac": "hr8W2VTQ0MJ5qHgMcKk4fNRz5Dbb+UsgWF9ulC1X2KM="
+ },
+ "2.3": {
+  "question": "Le filtre d'un update_one peut contenir une condition en plus de l'_id : laquelle garantit qu'il reste une unité ? Quel opérateur retire une unité sans lire la valeur d'abord ? Comment savoir si le document a été modifié ?",
+  "forme": "r = catalogue.update_one({\"_id\": pid, <condition sur le parc>}, {<opérateur d'incrément>: {\"parc\": -1}})\nreturn <le document a-t-il été modifié ?>",
+  "sel": "TgYJZsAyUnmGSpbhORwPGw==",
+  "secours": "Nco0eofVgHCph/c5ysk8Ljmc0Fo0tgupRDdcbHdXQuyRvPgkH57CYDo3VRIiJBg6wWzBrhPFpMfUFJmNFcAYy7+XBczPv5OQ7Bz+kCPz3P/WRddeHAnK9dNdAeuCOVqEfN9IpcUA6PMDZq3Tq7ZUK8FtqoIziZvP8ru4zEnDbfUwL6MXEFfaUj/kXXycEj7h8SffAZ/aevKeCsEvYwj1po8KHSEbiUGAeaGEGUvcFdY1uzqbTN+wXZic5Tgfu8VRNiX2uPt6WaoYXmTm",
+  "mac": "rcgGmvTgh8Sm48gruGV7u1cdneZWj1mAMbr1CrVtSl4="
+ },
+ "3.1": {
+  "question": "Un panier associe une quantité à chaque équipement : quelle structure Redis range des couples champ → valeur, et quelle commande additionne à la valeur d'un champ ? Quand faut-il repousser l'expiration, et de combien de secondes ?",
+  "forme": "cle = f\"{PREFIXE}panier:{client_id}\"\nr.h<incrémenter>(cle, <champ>, <increment>)\nr.expire(cle, <secondes>)",
+  "sel": "RTbpwXAG75YC0tbOk+oNGg==",
+  "secours": "oDy29vy/4rC8doOaHtAkScbUkxp59BnFZU7GXlqsTeegtwO3VhFMXi+5Afos86xfw6ibOGY/wWhcvT1MGAnO4NCfWLUbs4PmAncQXhx6pi07MFZ/ZKzTD2l75nLDAwb+xzFmh4gipFM1yjhZsyr1JNN//Rl67xiX4UONWmsU3kfkUPxlKxmBGZG31rWAubQltNhQEovjzonQvtWgCad6VctDLKqLzJ7H4C2u64YdTs0ukSXqqeCGCAC4oTYNkyAZdMyqaJ+RpbWtN/R+SZU6zwqAVIh54Gn11VHdC2QEEVNH8jT1c+3fH/lXGHRUorFr6aVxw6cCwIsm1Q==",
+  "mac": "RyK9NPABB+gRovzVN5NGMhJCLJjlMTPRHbOgZxgrKDo="
+ },
+ "3.2": {
+  "question": "Que rend r.get quand la clé n'existe pas ? Quand peut-on rendre directement la copie ? Comment donner une durée de vie à la copie en l'écrivant ?",
+  "forme": "cle = ...\nen_cache = r.get(cle)\nif <la copie existe>:\n    return <la copie, décodée>\ndoc = <lire dans MongoDB>\nr.set(cle, <doc en JSON>, ex=<durée de vie>)\nreturn doc",
+  "sel": "+tqk1EhZXsgLQSEZMrfdXw==",
+  "secours": "ur1TCVpHfozLWDl1re1EPRgSTkE3lDAVtBN2iGmiKCv9BMVVmZV+QMoAFt3ImqSqsCdD0r4b+CAzhp2+AAmCunjOrfzcxtHpxIbhlebIR21RJNxtUy2RDxY5xiDKyGu8cQpOtXTr813beP0clFz2axbML43IFSZ++sx1/siuRy7uOx43T+9Iivo5RrDekcZye6bXbexeWDotlc+RmSolHFtJGoaDsQ2TZ0hHte+Tgh1icSmV8CbZNzn+xNvFSFzTZEXvjle6LzzDnSTRydKo1bZ58UUL5QCgZQcgQvY/zWHgBLBGd554lSh/ekWNgZSKIHGP14/Rk/8mAhUjaPx9S4dEJAxmoixIniyF7hDW6VPTpUqn1rlU//rpwdBkpQLxSo10SUpzTUaKLRuOPPnATEYXxc7OilheOdwkdBKqTIWcpuV+rlT0Hw==",
+  "mac": "G+WfT898t/UTLyaE3SYJhldTzL9ZXbIfKbv6s4bcKQw="
+ },
+ "3.3": {
+  "question": "Quelle structure Redis garde des membres rangés par score ? Quelle commande ajoute à un score ? Un ensemble trié range ses membres par score croissant : quelle commande lit les plus grands scores d'abord ?",
+  "forme": "r.z<incrémenter>(cle, <quantité>, <équipement>)\nreturn r.z<lire à l'envers>(cle, 0, n - 1, withscores=True)",
+  "sel": "c/0jkOeSb8a1CtfBh7ROtg==",
+  "secours": "DkhvBtZCMbt7sgrBTMRYytuT3r/VPWR8FEVJP5drKDaJamVtAHfTDi4msHz1VYWF6pLycun7CvH9UzZQoi+7fIZme7o/oxfr9Y017tOrK7hDUvArY8kAY7VBMq5xIFPIXLXe67Uqv7GI3umjVZY1qq6feJv8wSvfdrs6bvIVzc5SVIBxVMnzqc1FvG5uwwDeGZMywtCsVKYfRXzqZkXkrpxvecs7fn63iTaxr4H+7dSapGbNhn3QEvAp5mQdVLaKyK/Y/GNKJ8y+0rr4ASNl+1HDtnrfRb+NkGfLJUltz75g1f68c9uHB3L8ZhivnZuGAj/67yPz",
+  "mac": "SKzG++fKBBxVEgLmmIjAJga2Mh0eFlK8PpHGjpzfXHY="
+ },
+ "4.1": {
+  "question": "La requête filtre sur quoi ? C'est la partition. Dans quel ordre veut-on les lignes d'un même client, et sur quelle colonne ? Par défaut, Cassandra range les lignes d'une partition par ordre croissant.",
+  "forme": "CREATE TABLE consultations_par_client (\n    <colonnes et types>,\n    PRIMARY KEY ((<colonne de partition>), <colonne de tri>)\n) WITH CLUSTERING ORDER BY (<colonne de tri> <sens>)",
+  "sel": "q/wdxa4u6MimammOcCxiFA==",
+  "secours": "8Ng26O6gprjEXY0KLWCcv7CcYcFtXTDfOHMzTeoMzDxlzWQ7tE4rH2/fQzEbnd70JGYG9uiAf1auTpHMmhFfc2L9S9ufHaLpDRlstNZU2mMGE8UQUVdKO3JsCRPk7Ku+jBTjy0CUDA4F/oZ/WjRecQwmjRGdH/ihNX7z4IIbwrFk36uybG9cvRTQz264frhgacQvtEp9dgySL+FN0mTa8C3QQHTwGoEf+3IHxNIAnZF4dgwDhfhoeXFTFqkDqotmcJ5rnvhaR5oS14e9aFKl",
+  "mac": "s/vi6rHxtBvrhuqMA4VhWonAFmctbp+7OVyV4pM0F7c="
+ },
+ "4.2": {
+  "question": "Quelle colonne la requête doit-elle fixer pour ne lire qu'une partition ? L'ordre de la table étant déjà le bon, faut-il un ORDER BY ? Comment s'écrit un paramètre dans une requête préparée Cassandra ?",
+  "forme": "SELECT <colonnes> FROM consultations_par_client WHERE <colonne de partition> = ? LIMIT <n>",
+  "sel": "SLc0v6ETnOVWqK9W6PKhAg==",
+  "secours": "EmEoGV83HvsWfWfRKLaZX3I2BEiJ/+1zQOarmZweN37JTqu3v1YG9MdhvZDEr4EYBNDBpUS7NEwxsR2rT8/Hl0WAyS1kHn2M7bgIfrQTwqYWjzl3kjzKYL4oKb96H8YCc+gXk27/AZfA2dN8sEF/i06AbqMUHWQnkmwO8r7gpZwjIzgCcnBU7xp7mQ==",
+  "mac": "uHhZnbDuxl0GXW8uUs1AxZU4a6xEv1PoSqm1PkzBtS0="
+ },
+ "5.1": {
+  "question": "Dans quel sens va la relation A_LOUE ? Le chemin part de l'équipement, remonte vers les clients, puis redescend vers d'autres équipements. Comment exclure l'équipement de départ ? Comment compter des clients distincts par équipement ?",
+  "forme": "MATCH (p:LP_Equipement {id: $pid})<-[:...]-(c:...)-[:...]->(autre:...)\nWHERE <autre n'est pas p>\nRETURN autre.id AS id, autre.nom AS nom, count(<...>) AS clients\nORDER BY ... LIMIT 10",
+  "sel": "J1xESuIfCpe5ps8T0xB77A==",
+  "secours": "NUMBxpxLCY+BObvkdM9VGawew+xVRDxX1vze8rM+6lPK0WIGcDOcRT6D58/doUE8DkLgvOXZW42QHoRh3h1WCX2td9Y3a+8ukvu21K04PEroswf6bYP+bja411SPS2TIhw0YJhuDTTjqtutC99eiF8HoQ5ea8bpm9lqyEMdR0bfaWm6kS7WgcMbZy0A2EppqVn+xZWp/nH4JiRmJl8jB9TIzPH1VgqakhZ9nZd4UsSywCBdp54XSu2pf7weKwPqt0f1ke9CtYxJmcI53L1hDsLGvn7mzMc4JyolJ",
+  "mac": "p88RcK8SHkBD3/6341sJ6lrnMy55ctdN5bBiKlrbfwY="
+ },
+ "5.2": {
+  "question": "Un saut dans le graphe (client → équipement) devient quoi en SQL ? Il faut la vue deux fois : une pour « les clients qui ont loué p », une pour « ce que ces clients ont loué ». Sur quelle colonne les relier ?",
+  "forme": "SELECT a2.equipement_id, count(DISTINCT a1.client_id) AS clients\nFROM locapro.location_client a1 JOIN locapro.location_client a2 ON <même client>\nWHERE <a1 est l'équipement de départ> AND <a2 est un autre équipement>\nGROUP BY ... ORDER BY ... LIMIT 10",
+  "sel": "sHng6AM0ZAiqt14mFI1BSw==",
+  "secours": "ZJh5vMEl8y/pTqR2IfgBkrF/n8h/cyBCC49EZQ1Je6zN/mW8UI+Poy60kVeHQ14PSAokUbSLC5oBcOlKNduXWO3DdtjuVu6X+Z3btTlnRetOGyDkT0m5d49iDQZIbcA4zLvgCQvvPfG4UpDGwYo1AM9lqYSsY9YEYiQ5KzrmD6RikP7AcC1NAfzoBmprtfWRY2ZU5mleASVyUYeky+4iLKUpH+827mX+Smsxth5EQn/5bjzL0ckE3QwwHpdZ9qdFfY+Cmst5/Hl8JKJnX1vph581qF2ysXNjycmhflxQWwf7U2fz52cIMqrkHDmhA+/eTa/42j30bFJdzKI=",
+  "mac": "4Pzc/yKkpJGtioo48zE6oIlPHSgii8GDYHDakZdg5cc="
+ },
+ "6.1": {
+  "question": "Quelle mesure compare des directions, quelle que soit la longueur des flèches ? Avec pgvector, la mesure d'un index se choisit par la classe d'opérateurs de la colonne.",
+  "forme": "CREATE INDEX <nom> ON <table> USING hnsw (<colonne> vector_<mesure>_ops)",
+  "sel": "51+G1tbr84vOxVqElWYz1A==",
+  "secours": "3GLF3CREgpxBrYpNCVufeCNrB3ZOtX4k9gVxZgZreQl22WqRMT0Hp+Wo+IClhFA02ELbJ7JQtRz7HXwi1APKUapURlh4QYT0WZmS3UG7lA5MZikpxl0GnpukapniA1HoWdcZ+Wu3qfS7kUFjObYpIf0Cfy02maFRYDZggflFk/rQIl9Yb68Kodqcu3ap",
+  "mac": "cospdjhmJLdR6RGpraJIScMfd3Z9456k2rDkNH9tcSI="
+ },
+ "6.2": {
+  "question": "Comment demander à PostgreSQL « les k plus proches » ? Quel opérateur de pgvector rend la distance qui correspond à la mesure de votre index (sinon, l'index n'est pas utilisé) ?",
+  "forme": "q = vecteur_requete(requete)\nreturn [r[0] for r in c.execute(\n    \"SELECT equipement_id FROM vecteur_equipement ORDER BY vecteur <opérateur de distance> %s LIMIT %s\", [q, k])]",
+  "sel": "Dx3UyzR2JTo5O7z2ZrMdUw==",
+  "secours": "UT4H3MjkEYZIznTQhURE+7sYLOV8tXHs6ljPfrV1QLRnmtu12plPAltacnaRsXML8+thz4AQwI3IuCM1jXHNUCi6iCokknY/fojqwG928ZNFHifk3nRs03V/EskjFC97lpo1i3c4m9yji3cRJOSzRZ5rWhupZLDO3o2N+zQ6jgVHsoUvAY1j4TXd+Idj+2Ld/ieByIdnM6C514w5bXwOW0278pFTqm6H/k1oYV1qxAivCF/5SVyYo3a6LmgcXXDXFEvciY4GJVTyd24FoNwI7g8v2uOZsHNEYHWfLglP+NZsFokUAcHPtIFCQznRdWw=",
+  "mac": "ChCjY6gGhg3OP8IWkOeHC+XhMxgzCnqbadhYr/KpyDo="
+ },
+ "6.3": {
+  "question": "Lisez la courbe : à partir de quel ef_search le rappel dépasse-t-il 0,95 ?",
+  "forme": "EF_CHOISI = <un des réglages de la courbe>",
+  "sel": "jFbkXmd9XlY3OZ9pM0LMww==",
+  "secours": "Himf+wBW/iNC5O5zNfYMu8rLTKpHTzCXD74zKU4r6fk7nwaIpxJYHpcBUTca50ciQwakZpZqtkMcaVp+XMLe2o/Ef2C/kBwTKkvxZkDV014/4Py7PpM0Gi0=",
+  "mac": "6qC9YemuIcEHEAYwNhIa7USqGV0Wd5saqNqt41XCLX4="
+ },
+ "7.1": {
+  "question": "Que doit-il se passer si PostgreSQL refuse la réservation ? Dans quel ordre écrire, pour qu'aucune autre base ne parle d'une réservation qui n'existe pas ? Quelles commandes Redis suppriment une clé et augmentent un score ?",
+  "forme": "articles = <le panier, lu dans Redis> ; panier vide → None\ntry:\n    with c.transaction():\n        <la réservation, ses lignes et les retraits de parc : comme enregistrer_reservation à l'étape 1>\nexcept ValueError:\n    return None\n<Redis : supprimer le panier ; pour chaque équipement, retirer la fiche du cache et augmenter le classement>\n<Cassandra : une ligne par équipement dans locations_par_client>\n<graphe : MATCH le client et l'équipement, CREATE la relation A_LOUE {reservation, source, quantite}>\nreturn cid",
+  "sel": "fOJIph/ZhXcBJiNl7Jz2AQ==",
+  "secours": "37MwQkTmzOAHyPZW4zRkho1CHx+Q65FNxL/wb7bMZA2aeIJqu8dFEsGApRnGSnNyDL7/WqqaxJ2lbPWjFQz+7mEozx4JwRnqFdCso5iZVzudiLSPEW+0GMXTKTGzJEguD/hWeFKVOzfZlhWwG8eG12vP7Zx2SuBMZZx4k0qp03RlP3HhxeA83lXZZjfNmlShNycv1gm8yUbQmyPnsnVCNb+6MO/7lzfkZ0S+bhuZg5159E0kStSqeyyfHLM/f11kEJ5n9DBbfmjKrzdcQZLkudvOPjcBq5vrwGfnAURCQuo9pcSC9DfiCJrNg7T+55rd56jZFaaij7NrjXuI4ug06wJ9XJXb5JJ8vTaVcjcbdu+t45lJ7rcvXvabHVjxGER6GZW6oqlNSRuGkA2idU3HIUVbCczteZliiPwgv3fa6UaA2vHP8kKbcxPJzm5A0/0utYDqxVAVCO4W3qJfPSUz0clzlXxtMlQR5AiPxavl4G/i4e3NbK0TIyg9wm+EVSTxMsIPTnMPLPB+6PWPM7W88VFqqCRBPmoylhQxDPQ9jaKN6nZ1cdAMd13Oi8v667ol+dHsowMjhoyMScvSY5QF7fwDOJldQTMPpmSG56oKyTD73xh4Gr8CUT8sMQVFRvq+8X7OqbLtEOlK+uNh/Md2JTPXjp/60JSN5QG1uvLO4fx5YxTsamnDAudHV0aYnyehqCE2bLgqt9eDo7G3ISpB/pkHnqHjYkY8ytdZIJjcmeggPxmkaG3WLTwnIE5rDq5h/7gWJtD/d3/3uObjgY8rpjWaJHZMktOxEBz6N8Uc/p2IqVR1e2l504gVYoET2FQRsjmpqxK5QsZ9HBnlqs2IqH0PvIxTFPHMXVPfWEyctPVUh9NARCVVLEKrzcRI9Hde24UvplbsTRazsNzDR/Yfs1ncfS+kOyA1n6x8AOuQTVVQKvebHr9B5UlsUwXR13zTcn9vugaEUJ82dLIF7XyQXszjlszhyKiZ31YirtZq7kQPCq9cTFlyFjn2NEGSyaugSAe35KOwubfivtiwhWgoKZPbugt32AR0U6bD0kYAZH2yrr6GU/E2VSLs+5wtOEyQ02FQieshJEUian4PFaIv+z8MffLlM2gHzTEos2db5SERdxWmDmzw6dK5tPI4ug3A",
+  "mac": "DcrkJmsnlRe0/TNn2/CVzHsO6rn55kQX1F+FqOap4xQ="
+ },
+ "7.2": {
+  "question": "Parmi les effets, lesquels sont naturellement rejouables (supprimer une clé, réécrire une ligne de même clé) ? Lequel ne l'est pas ? En Cypher, quelle clause crée une relation seulement si elle n'existe pas encore ? Pour le classement, comment Redis peut-il se souvenir qu'une réservation a déjà été comptée ?",
+  "forme": "n = 0\nfor eid, cid, client_id, articles in <les événements non faits, du plus ancien au plus récent>:\n    if <la réservation n'a pas encore été comptée (un ensemble Redis s'en souvient)>:\n        <augmenter le classement pour chaque équipement>\n    for pid, q in articles:\n        <retirer la fiche du cache> ; <écrire la ligne Cassandra> ; <MERGE la relation dans le graphe>\n    <marquer l'événement fait>\n    n += 1\nreturn n",
+  "sel": "aXD6Rju5gK/Wr+E8ROOV2w==",
+  "secours": "VVkxRJKiWcCYbKrsa8PGlGpJdUUv0pBc66WHBh4+60rUratmE4SfukNYTB27WTWHUfHK2tqmKiTmera0vR8ervCGLUHNAxRUZ0xgJI5QaEwQSEbjm0P7HDCsE54Arkly/RYrJ+inxhLG8yGwNcgEMqb89/KzNTd1/xkZi0AQhSzNFV2ANYV2Lq93wJSnYNxjb9p0H4wPrBXMONPMTIy7HatuSHQXjFHsqLi2ucmBeDyZFWgkbkeaCH9uRbuoGbnMB90HQb9iCyW6WxssWRDGrETewSnJ5OrakJUW2mgCno7xNu8m9HBclZGg7i0kIFxITRr+h2v2jxW2ol9xhpB3Se8CeVevRDoklPGB9G2gfFaBIlsq5VqVjS8oS/dUWcZ1BWLfRU5whVc5QmxSbhwuKAaZY2X9aeUMnTDO3IiIuzTL0kRmUIdq9++fK51hpyvpRBctvudzcTiTeeiKyBpmhcJGEvaoVds4H+BwPDAnOoaFhuP2t9NtVUNfBxWiVBVAMcdh1aRT1IIIK2Tc3OcUqVxLLn/0c2t40aoMUfSGpHcICPQjdc7NNnUBHpbJs7P4ge9xoCAPeD/2kMff538bsEbdmRYENH+jMf9jYt+324wLM+VifRqUMv4QQ/7ckuBqDNlPnL89lpmcUugCEcbK03JLKRjjVtsFsyp32v5uI6FA5AMCuOjmLXePP2WW3DS706u6ZhggOVXZV2a2xic2JgFu+cVl5jTU0/uIOXLD0MlpVmqi5ZaMXbMgDYJjSJ4Ow/v8UEjCSotPHhhxN/RXLS7727eN+9ZDgo1GwGnuLZN9o0S+YfT3ud0NvXJHKobY7bruVEJohAjfVHmDa48DLxg1cuqyp4uEJro3+I6WrHIz/0obBv6ezJtaNsnsMls+HPdL+EDKQ4Xt/s/3+YwOlIK8+Yh+MSLXAslJh+b/YtdOWmoptqams2qE7LxHJjmhj5GojRHrHUcjEzVWR3j/dIiMWFKLB+BWOCsD1MvxSemqmW/OUC+BaCyOTMeGpbNRMEJ/IrZjkajEwm16BqQe2VSYoBHFfX43btPV1Re1nLVKaooX376n5e9V2s+VXgMFqXZ3Aut4O9pj0qU8x/MOI3eP+bzVqttYpaeg0rLXbJdHHWjh4TnNTY3MpyXkX3hxVV4IUGN0eQ==",
+  "mac": "iIGUn5n8ISKFiJUB5UqlhVrfua7r2BfFdB8Cu7FB4NI="
+ },
+ "7.3": {
+  "question": "Pourquoi l'événement doit-il être écrit dans la même transaction que la réservation, et pas juste après ? Que doit voir le client si le graphe est en panne, alors que sa réservation est validée ?",
+  "forme": "articles = <le panier> ; panier vide → None\ntry:\n    with c.transaction():\n        <la réservation, ses lignes, les retraits de parc>\n        <INSERT INTO a_propager (reservation_id, client_id, articles) : articles en JSON>\nexcept ValueError:\n    return None\n<supprimer le panier>\ntry:\n    propager()\nexcept Exception:\n    <rien : l'événement attend le prochain appel>\nreturn cid",
+  "sel": "6FUBPOxi6k966ZM/KmvnRQ==",
+  "secours": "q0KLV7uw3dClXY8yQL5a3CM+oHhEzP4tr3Hf23s0DYDt09SO3jT6wVT3xdMDC3d4XJ8uupn5cX9teW1MIDcfE7Qgrlt1hlk3Go+gt5bt+02LXDT8fKjvi10J6EEVVpupYj3O/xRX0KcsgLAqSolAYj+Bun+1M8KJ4XJUHNCP2EkOCDz1+k08uFDCuPQdwWGM3ykQVrHbHATT6DTsRw9rGTaOHvK+Q8BcixV+HsMypWr2XpwE03hLdEzucKQS8qsJC3xB/I4+KukP8O7qH8UfzvbPyH923DKZ78C/1eoa9Bb0wxDjOagsuKWxEdIKba6+6HX56S3tPnqJEnK8spLdfpvXzsS/UaiQlzX53Qy1tH41lgi8iq84599JrLQP/Ex91XacUdEZGQuV1yYQ1XVFz6BFh7WSvIIyHWTZe6Qg8rtJ7gdz8nTuGKNExTzwz8v16R7oK2YrLJPWL4u9cEWzShbCInRo0TkGJUHGiPuGkMSm9nKHrPMw8Z11Du0kgKvg9soJBpQDZ9PkVZ8aSYmhyK+mQu08EzHUwDLI4OtvnqFFg2dodIgVdA2gSKbAgnoiktZArODc65KKwZtL00fPIUtBEyVuGPtZJ2vQfnEVpAOw7se4XrPp8TEChVn7vIJm+3NSHWNSPrSPQZDAvDfEgRQJeg6UuVjyMlbJ+1zpQletOHSsDO/uESYRUGl6Ylx2UHXjP93tDNuDfitI61YCS1mi6hMbViwdBRcvj9xCpF/jVhrByY9QjcNIu6YWos2m0TnsM5FrD0BdfTDXWOrMFhdTHYo6z+xMZ5a2LOKjakOc1FcarTH3ZCjiIxz6SklQ6sz+gIfD9IDNKqlZlAEu3nm3z876FqGkQnxpoYGt2Lqu5ze1S5HbVRF5IIDL0BB36BZLTfXqLh2NcAdNjyVNfuPs",
+  "mac": "nFpiZg6zW6au+h1fAUdhVzkH/pfV6sTD7nWiiLYvw7g="
+ }
+}

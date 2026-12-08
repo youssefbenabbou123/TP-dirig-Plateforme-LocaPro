@@ -1,0 +1,5 @@
+__pycache__/
+.ipynb_checkpoints/
+codes_secours.*
+dump.rdb
+.results_avant_test/

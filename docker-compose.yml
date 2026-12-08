@@ -1,0 +1,83 @@
+# Les six bases du projet TP dirigé LocaPro, pour travailler sur son poste.
+# Le plus simple : ./bases.sh (Linux, macOS) ou .\bases.ps1 (Windows) ; voir DOCKER.md.
+#
+# Cassandra : trois nœuds sur un réseau aux adresses fixes. Le nœud 1 est publié sur 127.0.0.1:9042.
+# Sous Linux, les trois adresses (172.30.0.11 à 13) sont aussi joignables depuis la machine :
+# BDA_CASSANDRA_HOTES=172.30.0.11 permet au pilote de voir les trois nœuds.
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment: {POSTGRES_USER: bda, POSTGRES_PASSWORD: bda, POSTGRES_DB: locapro}
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bda -d locapro"]
+      interval: 5s
+      retries: 30
+    networks: {td: {ipv4_address: 172.30.0.2}}
+
+  mongo:
+    image: mongo:7
+    ports: ["127.0.0.1:27017:27017"]
+    volumes: [mongodata:/data/db]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      retries: 30
+    networks: {td: {ipv4_address: 172.30.0.3}}
+
+  redis:
+    image: redis:7
+    command: ["redis-server", "--maxmemory", "1gb"]
+    ports: ["127.0.0.1:6379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 30
+    networks: {td: {ipv4_address: 172.30.0.4}}
+
+  neo4j:
+    image: neo4j:5
+    environment:
+      NEO4J_AUTH: neo4j/locapro2027
+      NEO4J_server_memory_heap_max__size: 1G
+    ports: ["127.0.0.1:7687:7687", "127.0.0.1:7474:7474"]
+    volumes: [neo4jdata:/data]
+    healthcheck:
+      test: ["CMD-SHELL", "cypher-shell -u neo4j -p locapro2027 'RETURN 1' >/dev/null 2>&1"]
+      interval: 10s
+      retries: 30
+    networks: {td: {ipv4_address: 172.30.0.5}}
+
+  cassandra1: &cassandra
+    image: cassandra:4.1
+    environment:
+      CASSANDRA_CLUSTER_NAME: locapro
+      CASSANDRA_SEEDS: 172.30.0.11
+      MAX_HEAP_SIZE: 768M
+      HEAP_NEWSIZE: 200M
+    ports: ["127.0.0.1:9042:9042"]
+    healthcheck:
+      test: ["CMD-SHELL", "cqlsh -e 'DESCRIBE KEYSPACES' >/dev/null 2>&1"]
+      interval: 15s
+      retries: 40
+    networks: {td: {ipv4_address: 172.30.0.11}}
+
+  cassandra2:
+    <<: *cassandra
+    ports: []
+    depends_on: {cassandra1: {condition: service_healthy}}
+    networks: {td: {ipv4_address: 172.30.0.12}}
+
+  cassandra3:
+    <<: *cassandra
+    ports: []
+    depends_on: {cassandra2: {condition: service_healthy}}
+    networks: {td: {ipv4_address: 172.30.0.13}}
+
+networks:
+  td:
+    ipam: {config: [{subnet: 172.30.0.0/24}]}
+
+volumes: {pgdata: {}, mongodata: {}, neo4jdata: {}}
