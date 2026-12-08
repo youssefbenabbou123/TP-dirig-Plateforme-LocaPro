@@ -1,0 +1,64 @@
+{
+  "etape 1": {
+    "locations confirmées (10 unités, 50 clients)": 10,
+    "table large : colonnes d'attributs": 18,
+    "table large : cases vides (%)": 82.1,
+    "recherche à 3 critères, table large (ms)": 2.007,
+    "recherche à 3 critères, EAV (ms)": 3.097,
+    "jointures en EAV pour 3 critères": 3,
+    "expérience : recherche EAV par nombre de critères": [
+      {
+        "criteres": 1,
+        "jointures": 1,
+        "resultats": 1019,
+        "mediane_ms": 5.458,
+        "p95_ms": 9.552,
+        "n": 50
+      },
+      {
+        "criteres": 2,
+        "jointures": 2,
+        "resultats": 720,
+        "mediane_ms": 2.263,
+        "p95_ms": 3.011,
+        "n": 50
+      },
+      {
+        "criteres": 3,
+        "jointures": 3,
+        "resultats": 527,
+        "mediane_ms": 3.089,
+        "p95_ms": 3.707,
+        "n": 50
+      },
+      {
+        "criteres": 4,
+        "jointures": 4,
+        "resultats": 120,
+        "mediane_ms": 1.399,
+        "p95_ms": 1.714,
+        "n": 50
+      }
+    ],
+    "conditions de mesure": {
+      "machine": "AMD Ryzen 9 7945HX, Windows 10",
+      "python": "3.12 sous Linux dans Docker Desktop",
+      "memoire_docker_Gio": 7.345,
+      "clients_reservation": 50,
+      "clients_lectures_mongodb": [
+        1,
+        2,
+        4,
+        8,
+        16,
+        32
+      ],
+      "clients_comparaison_cache": [
+        1,
+        16
+      ],
+      "ecrivains_cassandra": 64,
+      "autres_programmes": "Conteneurs préexistants actifs et téléchargement du modèle pendant les premières étapes"
+    }
+  }
+}

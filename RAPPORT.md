@@ -1,14 +1,14 @@
 # Rapport · Projet TP dirigé LocaPro
 
-**Étudiant :** <login>
+**Étudiant** · josef
 
-Pour chaque étape : la mesure obtenue (reprise de `results/mesures.json`), la limite constatée, et pourquoi passer à la base suivante. Deux ou trois phrases suffisent ; c'est le raisonnement qui est évalué.
+**Conditions de mesure** · Windows 10 sur AMD Ryzen 9 7945HX, Docker Desktop avec 7,345 Gio pour le moteur Linux. Les notebooks ont tourné dans un noyau Python 3.12 sous Linux, où le démarrage des processus par `fork` est disponible. Les autres conteneurs du poste étaient actifs. Le modèle d’embeddings a été téléchargé en arrière-plan pendant les premières étapes. Tests à 50 clients pour les réservations, de 1 à 32 pour les lectures MongoDB, à 1 et 16 pour la comparaison du cache, et à 64 écrivains pour le flux Cassandra. Les latences incluent le trajet client–base. Les mesures brutes sont dans [results/mesures.json](results/mesures.json).
 
 ## Les sept étapes
 
 | Étape | Base | Mesure obtenue | Limite constatée | Pourquoi passer à la suivante |
 | --- | --- | --- | --- | --- |
-| 1 | PostgreSQL | | | |
+| 1 | PostgreSQL | 10 locations pour 10 unités avec 50 clients. La table large a 82,1 % de cases vides et la requête EAV à trois critères demande trois jointures. | Le modèle large multiplie les champs vides. En EAV, chaque attribut ajoute une jointure. | MongoDB range les attributs propres à chaque équipement dans une fiche lue d’un bloc. |
 | 2 | MongoDB | | | |
 | 3 | Redis | | | |
 | 4 | Cassandra | | | |
@@ -16,32 +16,8 @@ Pour chaque étape : la mesure obtenue (reprise de `results/mesures.json`), la l
 | 6 | pgvector | | | |
 | 7 | Assemblage | | | |
 
-**Conditions de mesure** (machine, mémoire donnée à Docker, nombre de clients simultanés, autres programmes ouverts) :
+## Expériences
 
-## Questions de l'étape 4
+### 1 · PostgreSQL
 
-- Avec N = 3, quels couples (R, W) garantissent de relire la dernière écriture ?
-- Pourquoi `QUORUM` survit-il à la panne d'un nœud, et pas `ALL` ?
-
-## Questions de l'étape 7
-
-- Pourquoi PostgreSQL passe-t-il en premier, et pourquoi l'événement est-il écrit dans la même transaction que la réservation ?
-- Pendant la panne du graphe, que voit le client avec la location directe, et avec la location fiable ? Combien de désaccords restent dans chaque cas ?
-- Qu'est-ce qui rend chaque effet de `propager()` rejouable ? Que se passerait-il sans cela ?
-- Que garantit la boîte d'envoi, et que ne garantit-elle pas ? Pourquoi ne pas faire une seule transaction sur les quatre bases ?
-
-## Architecture finale
-
-Une ligne par donnée de LocaPro.
-
-| Donnée | Base | Copies | Niveau de garantie | Mesure qui justifie ce choix |
-| --- | --- | --- | --- | --- |
-| Réservations et parc | | | | |
-| Catalogue des équipements | | | | |
-| Panier | | | | |
-| Cache des fiches, équipements les plus loués | | | | |
-| Historique de navigation | | | | |
-| Recommandations | | | | |
-| Recherche (mots et sens) | | | | |
-
-**Ce qui casserait d'abord avec cent fois plus d'utilisateurs, et pourquoi :**
+Avec un à quatre critères, les médianes sont 5,458, 2,263, 3,089 et 1,399 ms. Les résultats passent de 1 019 à 120. Le nombre de jointures augmente à chaque critère. La sélectivité et le plan choisi font varier le nombre de lignes traitées, ce qui explique que le temps ne croisse pas dans le même ordre.
