@@ -60,5 +60,51 @@
       "ecrivains_cassandra": 64,
       "autres_programmes": "Conteneurs préexistants actifs et téléchargement du modèle pendant les premières étapes"
     }
+  },
+  "etape 2": {
+    "location naïve : locations confirmées pour 10 unités": 41,
+    "location atomique : locations confirmées pour 10 unités": 10,
+    "lecture d'une fiche, 1 client, p95 (ms)": 0.447,
+    "lecture d'une fiche, 16 clients, p95 (ms)": 0.734,
+    "lecture d'une fiche, 16 clients, débit (par s)": 27583,
+    "expérience : montée en charge de 1 à 32 clients": [
+      {
+        "clients": 1,
+        "debit_par_s": 3011,
+        "mediane_ms": 0.315,
+        "p95_ms": 0.462
+      },
+      {
+        "clients": 2,
+        "debit_par_s": 6128,
+        "mediane_ms": 0.309,
+        "p95_ms": 0.432
+      },
+      {
+        "clients": 4,
+        "debit_par_s": 10662,
+        "mediane_ms": 0.362,
+        "p95_ms": 0.479
+      },
+      {
+        "clients": 8,
+        "debit_par_s": 17446,
+        "mediane_ms": 0.439,
+        "p95_ms": 0.586
+      },
+      {
+        "clients": 16,
+        "debit_par_s": 28379,
+        "mediane_ms": 0.549,
+        "p95_ms": 0.71
+      },
+      {
+        "clients": 32,
+        "debit_par_s": 36392,
+        "mediane_ms": 0.657,
+        "p95_ms": 1.929
+      }
+    ],
+    "expérience : premier nombre de clients qui double le p95": 32
   }
 }

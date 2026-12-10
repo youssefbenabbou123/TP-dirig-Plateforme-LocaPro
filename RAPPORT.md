@@ -9,7 +9,7 @@
 | Étape | Base | Mesure obtenue | Limite constatée | Pourquoi passer à la suivante |
 | --- | --- | --- | --- | --- |
 | 1 | PostgreSQL | 10 locations pour 10 unités avec 50 clients. La table large a 82,1 % de cases vides et la requête EAV à trois critères demande trois jointures. | Le modèle large multiplie les champs vides. En EAV, chaque attribut ajoute une jointure. | MongoDB range les attributs propres à chaque équipement dans une fiche lue d’un bloc. |
-| 2 | MongoDB | | | |
+| 2 | MongoDB | 41 confirmations naïves pour 10 unités, puis 10 avec la mise à jour atomique. Le p95 de lecture passe de 0,447 à 0,734 ms entre 1 et 16 clients. | Les lectures répétées du catalogue mobilisent le serveur et leur latence augmente sous charge. | Redis traite les paniers expirables et absorbe une part des lectures répétées. |
 | 3 | Redis | | | |
 | 4 | Cassandra | | | |
 | 5 | Neo4j | | | |
@@ -21,3 +21,7 @@
 ### 1 · PostgreSQL
 
 Avec un à quatre critères, les médianes sont 5,458, 2,263, 3,089 et 1,399 ms. Les résultats passent de 1 019 à 120. Le nombre de jointures augmente à chaque critère. La sélectivité et le plan choisi font varier le nombre de lignes traitées, ce qui explique que le temps ne croisse pas dans le même ordre.
+
+### 2 · MongoDB
+
+Le p95 double pour la première fois à 32 clients. Il passe de 0,462 ms avec un client à 1,929 ms. En doublant la concurrence de 16 à 32, le débit ne passe que de 28 379 à 36 392 lectures/s. Le chemin de lecture approche sa capacité sous la concurrence. La mesure combine serveur, connexions et ordonnancement des clients et ne permet pas d’attribuer l’attente à une ressource précise.
