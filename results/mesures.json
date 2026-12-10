@@ -140,5 +140,32 @@
       },
       "TTL_s": 1800
     }
+  },
+  "etape 4": {
+    "débit d'écriture (événements par seconde)": 4071,
+    "20 dernières pages d'un client (ms)": 1.854,
+    "requête hors clé avec ALLOW FILTERING (ms)": 59.968,
+    "lecture ONE, 3 nœuds en service": "répond (2.253 ms)",
+    "lecture QUORUM, 3 nœuds en service": "répond (2.976 ms)",
+    "lecture ALL, 3 nœuds en service": "répond (2.896 ms)",
+    "lecture ONE, 2 nœuds en service": "répond (2.601 ms)",
+    "lecture QUORUM, 2 nœuds en service": "répond (2.332 ms)",
+    "lecture ALL, 2 nœuds en service": "ÉCHEC (Unavailable)",
+    "expérience : lecture par équipement et ALLOW FILTERING": [
+      {
+        "lecture": "partition",
+        "mediane_ms": 1.603,
+        "p95_ms": 2.653,
+        "n": 20
+      },
+      {
+        "lecture": "ALLOW FILTERING",
+        "mediane_ms": 38.949,
+        "p95_ms": 51.74,
+        "n": 20
+      }
+    ],
+    "expérience : débit d'écriture dans la seconde table (événements par seconde)": 2789,
+    "expérience : lignes copiées dans la seconde table": 100000
   }
 }

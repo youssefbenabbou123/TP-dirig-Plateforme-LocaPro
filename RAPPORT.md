@@ -11,7 +11,7 @@
 | 1 | PostgreSQL | 10 locations pour 10 unités avec 50 clients. La table large a 82,1 % de cases vides et la requête EAV à trois critères demande trois jointures. | Le modèle large multiplie les champs vides. En EAV, chaque attribut ajoute une jointure. | MongoDB range les attributs propres à chaque équipement dans une fiche lue d’un bloc. |
 | 2 | MongoDB | 41 confirmations naïves pour 10 unités, puis 10 avec la mise à jour atomique. Le p95 de lecture passe de 0,447 à 0,734 ms entre 1 et 16 clients. | Les lectures répétées du catalogue mobilisent le serveur et leur latence augmente sous charge. | Redis traite les paniers expirables et absorbe une part des lectures répétées. |
 | 3 | Redis | À 16 clients, p95 de 0,786 ms via le cache et de 0,756 ms via MongoDB. Garder un an de vues demanderait environ 413 Go. | Les deux lectures sont sous la milliseconde sur ce poste. Les vues accumulées consomment de la RAM et le cache peut servir un tarif périmé. | Cassandra répartit les événements durables sur disque et réplique les partitions. |
-| 4 | Cassandra | | | |
+| 4 | Cassandra | 4 071 événements/s à l’écriture. Pendant la panne, `ONE` et `QUORUM` répondent et `ALL` échoue. | La requête par équipement est refusée hors clé et nécessite un scan avec `ALLOW FILTERING` ou une seconde table. | Neo4j permet de parcourir les liens client–équipement pour construire les recommandations. |
 | 5 | Neo4j | | | |
 | 6 | pgvector | | | |
 | 7 | Assemblage | | | |
@@ -29,3 +29,13 @@ Le p95 double pour la première fois à 32 clients. Il passe de 0,462 ms avec un
 ### 3 · Redis
 
 Les TTL de 2, 5, 10 et 30 s ont laissé le tarif périmé pendant 2,02, 5,01, 10,03 et 30,10 s. Je retiens un TTL de 5 s pour les tarifs et j’invaliderais la fiche lors d’un changement. L’expiration courte borne le retard si l’invalidation échoue, au prix de relectures MongoDB plus fréquentes.
+
+### 4 · Cassandra
+
+Pour l’équipement 7, la partition dédiée donne les mêmes lignes en 1,603 ms de médiane, contre 38,949 ms pour `ALLOW FILTERING`. Ce schéma duplique 100 000 événements dans une seconde table. Il augmente l’espace répliqué et exige deux écritures pour chaque nouvelle vue.
+
+## Questions de l'étape 4
+
+Avec `N = 3`, il faut `R + W > 3` pour faire se recouper les réplicas qui ont confirmé l’écriture et ceux que l’on interroge. Les couples possibles sont **(1, 3), (2, 2), (2, 3), (3, 1), (3, 2), (3, 3)**. La lecture peut voir la dernière écriture confirmée en l’absence d’écritures concurrentes et avec des horodatages cohérents.
+
+`QUORUM` exige deux réponses sur trois, ce qui reste possible après la panne d’un nœud. `ALL` exige les trois réponses et échoue tant que le troisième nœud est absent.
