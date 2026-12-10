@@ -106,5 +106,39 @@
       }
     ],
     "expérience : premier nombre de clients qui double le p95": 32
+  },
+  "etape 3": {
+    "fiche depuis MongoDB, 16 clients, p95 (ms)": 0.756,
+    "fiche depuis le cache, 16 clients, p95 (ms)": 0.786,
+    "fiche depuis MongoDB, 16 clients, débit (par s)": 27244,
+    "fiche depuis le cache, 16 clients, débit (par s)": 25821,
+    "durée d'affichage d'un tarif périmé (s), cache de 10 s": 10.0,
+    "octets par événement dans Redis": 38,
+    "un an d'historique en mémoire (Go)": 413,
+    "expérience : tarifs périmés en fonction du TTL": [
+      {
+        "TTL_s": 2,
+        "tarif_perime_s": 2.02
+      },
+      {
+        "TTL_s": 5,
+        "tarif_perime_s": 5.01
+      },
+      {
+        "TTL_s": 10,
+        "tarif_perime_s": 10.03
+      },
+      {
+        "TTL_s": 30,
+        "tarif_perime_s": 30.1
+      }
+    ],
+    "vérification : panier et TTL restant (s)": {
+      "quantites": {
+        "101": "2",
+        "205": "3"
+      },
+      "TTL_s": 1800
+    }
   }
 }
