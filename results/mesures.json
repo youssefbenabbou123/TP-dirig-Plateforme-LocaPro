@@ -167,5 +167,33 @@
     ],
     "expérience : débit d'écriture dans la seconde table (événements par seconde)": 2789,
     "expérience : lignes copiées dans la seconde table": 100000
+  },
+  "etape 5": {
+    "2 sauts, Cypher (ms)": 5.318,
+    "2 sauts, SQL (ms)": 38.109,
+    "3 sauts, Cypher (ms)": 27.721,
+    "3 sauts, SQL (ms)": 1220.823,
+    "« ponceuse pour la terrasse » : équipements pour la terrasse parmi 50 trouvés par le nom": 21,
+    "équipements pour la terrasse introuvables par le nom": 337,
+    "expérience : recommandations selon la popularité de l'équipement": [
+      {
+        "profil": "très loué",
+        "equipement": 18180,
+        "clients": 27,
+        "Cypher_mediane_ms": 3.162,
+        "Cypher_p95_ms": 4.006,
+        "SQL_mediane_ms": 35.059,
+        "SQL_p95_ms": 42.646
+      },
+      {
+        "profil": "peu loué",
+        "equipement": 4,
+        "clients": 1,
+        "Cypher_mediane_ms": 2.475,
+        "Cypher_p95_ms": 4.432,
+        "SQL_mediane_ms": 42.832,
+        "SQL_p95_ms": 56.144
+      }
+    ]
   }
 }

@@ -12,7 +12,7 @@
 | 2 | MongoDB | 41 confirmations naïves pour 10 unités, puis 10 avec la mise à jour atomique. Le p95 de lecture passe de 0,447 à 0,734 ms entre 1 et 16 clients. | Les lectures répétées du catalogue mobilisent le serveur et leur latence augmente sous charge. | Redis traite les paniers expirables et absorbe une part des lectures répétées. |
 | 3 | Redis | À 16 clients, p95 de 0,786 ms via le cache et de 0,756 ms via MongoDB. Garder un an de vues demanderait environ 413 Go. | Les deux lectures sont sous la milliseconde sur ce poste. Les vues accumulées consomment de la RAM et le cache peut servir un tarif périmé. | Cassandra répartit les événements durables sur disque et réplique les partitions. |
 | 4 | Cassandra | 4 071 événements/s à l’écriture. Pendant la panne, `ONE` et `QUORUM` répondent et `ALL` échoue. | La requête par équipement est refusée hors clé et nécessite un scan avec `ALLOW FILTERING` ou une seconde table. | Neo4j permet de parcourir les liens client–équipement pour construire les recommandations. |
-| 5 | Neo4j | | | |
+| 5 | Neo4j | À deux sauts, 5,318 ms en Cypher et 38,109 ms en SQL. À trois sauts, 27,721 ms et 1 220,823 ms. | La recherche par nom laisse de côté 337 équipements utiles à la terrasse. | Les vecteurs rapprochent les descriptions de l’intention du client, même avec des mots différents. |
 | 6 | pgvector | | | |
 | 7 | Assemblage | | | |
 
@@ -33,6 +33,10 @@ Les TTL de 2, 5, 10 et 30 s ont laissé le tarif périmé pendant 2,02, 5,01, 10
 ### 4 · Cassandra
 
 Pour l’équipement 7, la partition dédiée donne les mêmes lignes en 1,603 ms de médiane, contre 38,949 ms pour `ALLOW FILTERING`. Ce schéma duplique 100 000 événements dans une seconde table. Il augmente l’espace répliqué et exige deux écritures pour chaque nouvelle vue.
+
+### 5 · Neo4j
+
+Sur l’équipement 18 180, loué par 27 clients distincts, Cypher prend 3,162 ms et SQL 35,059 ms. Sur l’équipement 4, loué par un seul client, les médianes sont 2,475 et 42,832 ms. Cypher parcourt un voisinage plus étendu lorsque le point de départ est populaire. Le coût des regroupements de la vue SQL reste présent même avec peu de voisins, et l’écart observé est plus grand sur l’équipement le moins loué.
 
 ## Questions de l'étape 4
 
