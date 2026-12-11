@@ -13,7 +13,7 @@
 | 3 | Redis | À 16 clients, p95 de 0,786 ms via le cache et de 0,756 ms via MongoDB. Garder un an de vues demanderait environ 413 Go. | Les deux lectures sont sous la milliseconde sur ce poste. Les vues accumulées consomment de la RAM et le cache peut servir un tarif périmé. | Cassandra répartit les événements durables sur disque et réplique les partitions. |
 | 4 | Cassandra | 4 071 événements/s à l’écriture. Pendant la panne, `ONE` et `QUORUM` répondent et `ALL` échoue. | La requête par équipement est refusée hors clé et nécessite un scan avec `ALLOW FILTERING` ou une seconde table. | Neo4j permet de parcourir les liens client–équipement pour construire les recommandations. |
 | 5 | Neo4j | À deux sauts, 5,318 ms en Cypher et 38,109 ms en SQL. À trois sauts, 27,721 ms et 1 220,823 ms. | La recherche par nom laisse de côté 337 équipements utiles à la terrasse. | Les vecteurs rapprochent les descriptions de l’intention du client, même avec des mots différents. |
-| 6 | pgvector | | | |
+| 6 | pgvector | Le rappel@10 va de 0,492 à 0,846. `ef_search = 320` est le plus grand réglage mesuré et aucun n’atteint 0,95. | HNSW peut manquer un voisin. Le MRR du sens est nul pour les références exactes du jeu fourni. | Combiner plein texte et vecteurs, puis assembler les bases autour de la transaction de réservation. |
 | 7 | Assemblage | | | |
 
 ## Expériences
@@ -37,6 +37,10 @@ Pour l’équipement 7, la partition dédiée donne les mêmes lignes en 1,603 m
 ### 5 · Neo4j
 
 Sur l’équipement 18 180, loué par 27 clients distincts, Cypher prend 3,162 ms et SQL 35,059 ms. Sur l’équipement 4, loué par un seul client, les médianes sont 2,475 et 42,832 ms. Cypher parcourt un voisinage plus étendu lorsque le point de départ est populaire. Le coût des regroupements de la vue SQL reste présent même avec peu de voisins, et l’écart observé est plus grand sur l’équipement le moins loué.
+
+### 6 · pgvector
+
+Pour « broyeur de végétaux », les mots ramènent cinq broyeurs sur cinq. Le sens propose des débroussailleuses et la fusion conserve trois broyeurs. Avec « transformer les branches de taille en copeaux pour pailler », le sens et la fusion retrouvent quatre broyeurs sur cinq, dont le Mastik BD-161 en tête. Les mots seuls ne renvoient aucune fiche. Pour « EB-789 », les mots et la fusion placent la bonne tondeuse en tête, tandis que le sens suggère notamment l’échelle EB-722. Sur le jeu fourni, la fusion atteint un MRR de 0,88 en intention et de 0,88 sur les références. La recherche par mots atteint 1,00 sur ces références. Les temps de la courbe HNSW incluent la lecture du vecteur de requête.
 
 ## Questions de l'étape 4
 
