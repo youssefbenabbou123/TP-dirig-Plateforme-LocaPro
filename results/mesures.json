@@ -539,5 +539,36 @@
       }
     ],
     "expérience : ef_search utilisé pour récupérer les candidats": 320
+  },
+  "etape 7": {
+    "location directe sur quatre bases, 2 articles (ms)": 26.773,
+    "location directe, panne du graphe : locations vues en erreur (sur 20)": 7,
+    "location directe, panne du graphe : incohérences restantes": 7,
+    "location fiable, panne du graphe : locations vues en erreur (sur 20)": 0,
+    "location fiable : événements en attente à la fin de la panne": 7,
+    "location fiable : incohérences avant rattrapage": 35,
+    "location fiable : incohérences après rattrapage": 0,
+    "rattrapage des événements en attente (ms)": 85.0,
+    "location fiable sur quatre bases, 2 articles (ms)": 27.657,
+    "expérience : rattrapage selon le nombre de locations pendant la panne": [
+      {
+        "locations_pendant_panne": 3,
+        "evenements_en_attente": 3,
+        "rattrapage_ms": 53.5,
+        "incoherences_apres": 0
+      },
+      {
+        "locations_pendant_panne": 7,
+        "evenements_en_attente": 7,
+        "rattrapage_ms": 121.1,
+        "incoherences_apres": 0
+      },
+      {
+        "locations_pendant_panne": 15,
+        "evenements_en_attente": 15,
+        "rattrapage_ms": 178.3,
+        "incoherences_apres": 0
+      }
+    ]
   }
 }
